@@ -144,3 +144,4 @@
 /Users/emreonder/Desktop/qr-order-system/backend/bin/Debug/net9.0/publish/QrOrderSystem.Api.runtimeconfig.json
 /Users/emreonder/Desktop/qr-order-system/backend/bin/Debug/net9.0/publish/QrOrderSystem.Api.staticwebassets.endpoints.json
 /Users/emreonder/Desktop/qr-order-system/backend/bin/Debug/net9.0/appsettings.Production.json
+/Users/emreonder/Desktop/qr-order-system/backend/obj/Debug/net9.0/QrOrderSystem.Api.sourcelink.json

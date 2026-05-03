@@ -69,40 +69,36 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 builder.Services.AddAuthorization();
 builder.Services.AddCors(options =>
 {
-    var allowedOrigins = builder.Configuration
+    string[] localAllowedOrigins =
+    [
+        "http://localhost:5173",
+        "http://localhost:5174",
+        "http://localhost:5175",
+        "http://localhost:5176",
+        "http://localhost:5177",
+        "http://localhost:5178"
+    ];
+
+    var configuredAllowedOrigins = builder.Configuration
         .GetSection("Cors:AllowedOrigins")
-        .Get<string[]>();
+        .Get<string[]>() ?? [];
 
-    if (allowedOrigins is null || allowedOrigins.Length == 0)
+    var allowedOrigins = configuredAllowedOrigins
+        .Select(origin => origin.Trim())
+        .Where(origin => !string.IsNullOrWhiteSpace(origin) && origin != "*")
+        .Distinct(StringComparer.OrdinalIgnoreCase)
+        .ToArray();
+
+    if (allowedOrigins.Length == 0)
     {
-        if (builder.Environment.IsProduction())
-        {
-            throw new InvalidOperationException("Cors:AllowedOrigins must be configured in production.");
-        }
-
-        allowedOrigins =
-        [
-            "http://localhost:5173",
-            "http://localhost:5174",
-            "http://localhost:5175",
-            "http://localhost:5176",
-            "http://localhost:5177",
-            "http://localhost:5178"
-        ];
-    }
-
-    if (builder.Environment.IsProduction() &&
-        allowedOrigins.Any(origin => origin.Contains("localhost", StringComparison.OrdinalIgnoreCase)))
-    {
-        throw new InvalidOperationException("Production CORS origins cannot include localhost.");
+        allowedOrigins = localAllowedOrigins;
     }
 
     options.AddPolicy("AllowFrontend",
         policy => policy
             .WithOrigins(allowedOrigins)
             .AllowAnyHeader()
-            .AllowAnyMethod()
-            .AllowCredentials());
+            .AllowAnyMethod());
 });
 builder.Services.AddOpenApi();
 
